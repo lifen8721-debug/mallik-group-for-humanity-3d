@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #040711;
+  --color-midnight: #0a1224;
+  --color-slate-surface: #0e1830;
+  --color-celestial: #38bdf8;
+  --color-cobalt: #2563eb;
+  --color-gold: #d4af37;
+  --color-gold-soft: #e2c56c;
+}
+
+@layer base {
+  html {
+    background-color: #040711;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #040711;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    letter-spacing: 0.008em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+}
+
+.hairline {
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.hairline-gold {
+  border-color: rgba(212, 175, 55, 0.28);
+}
+
+.surface-card {
+  background-color: #080f1f;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.surface-card-hover {
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card-hover:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background-color: #0b1428;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

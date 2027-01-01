@@ -1,0 +1,6 @@
+{
+  "name": "Mallik Group for Humanity",
+  "description": "Global 3D digital headquarters for Mallik Group for Humanity — building a better world through technology, education, sustainability, and human collaboration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
