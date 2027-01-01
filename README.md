@@ -1,6 +1,7 @@
 # mallik-group-for-humanity-3d
 
 Global 3D Digital Experience for **Mallik Group for Humanity**.
+Target repository: `lifen8721-debug/mallik-group-for-humanity-3d`
 
 > "Building a better world through technology, intelligence, education, sustainability and human collaboration."
 
@@ -10,16 +11,19 @@ This repository is built separately from the existing live **Shikshya Global AI*
 
 ## Features & Pages
 
-Nine routes are included:
+Ten routes are included:
 - `/` — Cinematic 3D Home with procedural rotating Earth, Fresnel atmosphere, network arcs, core philosophy, and project showcase
 - `/about` — Organisational overview and existing platform preservation summary
-- `/mission` — Mission statement and five mission pillars
-- `/projects` — Interactive filterable portal for Agrimind, Eco Thread, Humanity Nepal Software Factory, 2026 AI Studio Passport, and Shikshya Global AI
+- `/mission` — Mission statement and six mission pillars (including Equality, Human Dignity & Inclusion)
+- `/projects` — Keyboard-accessible filterable portal for Agrimind, Eco Thread, Humanity Nepal Software Factory, 2026 AI Studio Passport, and Shikshya Global AI
 - `/research` — Active exploration and proposed research tracks
 - `/open-source` — Build With Humanity community hub, contribution workflow, and verified repository directory
 - `/impact` — Interactive Global Innovation Network linked to the rotating 3D globe
 - `/founder` — Founder introduction for Niraj Mallik
-- `/contact` — Collaboration enquiries with transparent placeholders and frontend demonstration mode
+- `/policies` — Anti-Discrimination, Inclusion, Non-Biometric Educational Access, and Accessibility Policy
+- `/contact` — Collaboration enquiries with strict validation, transparent placeholders, and frontend demonstration mode
+
+All project images are imported as static ES modules in `src/config/siteConfig.ts` so Vite bundles and hashes them reliably across production hosts.
 
 ## Installation
 

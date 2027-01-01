@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
@@ -27,6 +27,7 @@ const ALL_PAGES = [
   { to: '/open-source', label: 'Open Source' },
   { to: '/impact', label: 'Global Impact' },
   { to: '/founder', label: 'Founder' },
+  { to: '/policies', label: 'Inclusion & Accessibility Policy' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -37,6 +38,19 @@ export function Navbar({
   onToggleSkip3D,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   return (
     <header className="sticky top-0 z-50 border-b hairline bg-[#040711]/95">
@@ -86,6 +100,7 @@ export function Navbar({
           </Link>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}

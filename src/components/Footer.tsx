@@ -54,6 +54,11 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <Link to="/policies" className="hover:text-white transition-colors">
+                  Inclusion &amp; Accessibility
+                </Link>
+              </li>
+              <li>
                 <Link to="/contact" className="hover:text-white transition-colors">
                   Contact &amp; Collaboration
                 </Link>

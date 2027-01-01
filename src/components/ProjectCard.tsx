@@ -78,6 +78,10 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
           <p className="mt-4 text-xs leading-relaxed text-slate-400">
             Focus: {project.focusAreas.join(' · ')}
           </p>
+
+          <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+            {project.verificationNote}
+          </p>
         </div>
 
         {/* Actions: Honest links only — never make inactive placeholders look clickable */}

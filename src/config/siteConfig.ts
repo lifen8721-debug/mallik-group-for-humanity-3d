@@ -1,3 +1,9 @@
+import agrimindImg from '../assets/images/project_agrimind_1798776231147.jpg';
+import ecoThreadImg from '../assets/images/project_eco_thread_1798776231487.jpg';
+import hnsfImg from '../assets/images/project_hnsf_1798776232418.jpg';
+import aiPassportImg from '../assets/images/project_ai_passport_1798776232118.jpg';
+import shikshyaImg from '../assets/images/project_shikshya_1798776232515.jpg';
+
 export type ProjectStatus =
   | 'Live (Verified)'
   | 'Development in Progress'
@@ -49,6 +55,28 @@ const cleanEnv = (value: string | undefined): string | null => {
   return trimmed.length > 0 ? trimmed : null;
 };
 
+/** Accepts only valid https:// URLs for external links. */
+export const safeHttpsUrl = (value: string | undefined): string | null => {
+  const cleaned = cleanEnv(value);
+  if (!cleaned) return null;
+  try {
+    const parsed = new URL(cleaned);
+    return parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Accepts either an https:// URL or a same-origin relative path starting with "/". */
+export const safeEndpointUrl = (value: string | undefined): string | null => {
+  const cleaned = cleanEnv(value);
+  if (!cleaned) return null;
+  if (cleaned.startsWith('/') && !cleaned.startsWith('//')) {
+    return cleaned;
+  }
+  return safeHttpsUrl(cleaned);
+};
+
 export const siteConfig = {
   brandName: 'Mallik Group for Humanity',
   brandWordmark: 'Mallik Group',
@@ -59,6 +87,7 @@ export const siteConfig = {
     'Building a better world through technology, intelligence, education, sustainability and human collaboration.',
   closingTagline: 'Technology for Humanity. Innovation Without Borders.',
   proposedRepoName: 'mallik-group-for-humanity-3d',
+  proposedRepoFullName: 'lifen8721-debug/mallik-group-for-humanity-3d',
   existingReferenceUrl: 'https://mallik-group-api.netlify.app/',
 
   corePhilosophy: [
@@ -101,6 +130,12 @@ export const siteConfig = {
       description:
         'Inviting developers, educators, researchers, students, and creators to work across borders on shared goals.',
     },
+    {
+      index: '06',
+      title: 'Equality, human dignity and inclusion',
+      description:
+        'Ensuring every person can learn, contribute, and benefit without discrimination, unnecessary biometric barriers, or exclusion based on background, language, ability, or status.',
+    },
   ] as MissionPillar[],
 
   founder: {
@@ -122,18 +157,19 @@ export const siteConfig = {
       'AI coaching and creator workflow studio interfaces',
       'Global Positive Humanity video hub and peer problem-solving group',
       'Interactive quiz arena with backend API integration',
+      'Ordinary educational access should remain available without mandatory biometric data',
     ],
   },
 
   contact: {
     email: cleanEnv(import.meta.env.VITE_CONTACT_EMAIL),
-    githubOrgUrl: cleanEnv(import.meta.env.VITE_GITHUB_ORG_URL),
-    mainRepoUrl: cleanEnv(import.meta.env.VITE_REPO_MAIN),
-    formEndpoint: cleanEnv(import.meta.env.VITE_CONTACT_FORM_ENDPOINT),
+    githubOrgUrl: safeHttpsUrl(import.meta.env.VITE_GITHUB_ORG_URL),
+    mainRepoUrl: safeHttpsUrl(import.meta.env.VITE_REPO_MAIN),
+    formEndpoint: safeEndpointUrl(import.meta.env.VITE_CONTACT_FORM_ENDPOINT),
     socialChannels: [
       {
         label: 'GitHub',
-        url: cleanEnv(import.meta.env.VITE_GITHUB_ORG_URL),
+        url: safeHttpsUrl(import.meta.env.VITE_GITHUB_ORG_URL),
         placeholderNote: 'Configure VITE_GITHUB_ORG_URL',
       },
       {
@@ -166,12 +202,12 @@ export const siteConfig = {
         'An agricultural innovation initiative exploring intelligent farming guidance, accessible crop knowledge, sustainable field practices, and practical digital support for farmers.',
       focusAreas: ['Intelligent farming', 'Agricultural knowledge', 'Sustainability', 'Support for farmers'],
       accentHex: '#34D399',
-      imageUrl: '/src/assets/images/project_agrimind_1798776231147.jpg',
+      imageUrl: agrimindImg,
       imageAlt: 'Terraced agricultural hills at dusk framed by soft valley mist and golden horizon light',
-      liveUrl: cleanEnv(import.meta.env.VITE_URL_AGRIMIND),
-      githubUrl: cleanEnv(import.meta.env.VITE_REPO_AGRIMIND),
+      liveUrl: safeHttpsUrl(import.meta.env.VITE_URL_AGRIMIND),
+      githubUrl: safeHttpsUrl(import.meta.env.VITE_REPO_AGRIMIND),
       isVerifiedLive: false,
-      verificationNote: 'Placeholder configuration — live website URL and public repository pending verification.',
+      verificationNote: 'Unverified destination — live website URL and public repository are not yet confirmed.',
     },
     {
       id: 'eco-thread',
@@ -184,12 +220,12 @@ export const siteConfig = {
         'An environmental responsibility initiative focused on circular economy thinking, lower-impact material lifecycles, responsible production models, and a greener future.',
       focusAreas: ['Circular economy', 'Responsible production', 'Environmental stewardship'],
       accentHex: '#A3E635',
-      imageUrl: '/src/assets/images/project_eco_thread_1798776231487.jpg',
+      imageUrl: ecoThreadImg,
       imageAlt: 'Finely woven sustainable natural linen fabric resting over dark slate stone under warm side light',
-      liveUrl: cleanEnv(import.meta.env.VITE_URL_ECOTHREAD),
-      githubUrl: cleanEnv(import.meta.env.VITE_REPO_ECOTHREAD),
+      liveUrl: safeHttpsUrl(import.meta.env.VITE_URL_ECOTHREAD),
+      githubUrl: safeHttpsUrl(import.meta.env.VITE_REPO_ECOTHREAD),
       isVerifiedLive: false,
-      verificationNote: 'Placeholder configuration — live website URL and public repository pending verification.',
+      verificationNote: 'Unverified destination — live website URL and public repository are not yet confirmed.',
     },
     {
       id: 'humanity-nepal-software-factory',
@@ -202,12 +238,12 @@ export const siteConfig = {
         'A technology and software engineering initiative dedicated to open-source collaboration, digital empowerment, reliable public tooling, and practical solutions built for humanity.',
       focusAreas: ['Open-source development', 'Digital empowerment', 'Software engineering'],
       accentHex: '#D4AF37',
-      imageUrl: '/src/assets/images/project_hnsf_1798776232418.jpg',
+      imageUrl: hnsfImg,
       imageAlt: 'Modern glass engineering studio illuminated warmly at twilight overlooking Himalayan mountain peaks',
-      liveUrl: cleanEnv(import.meta.env.VITE_URL_HNSF),
-      githubUrl: cleanEnv(import.meta.env.VITE_REPO_HNSF),
+      liveUrl: safeHttpsUrl(import.meta.env.VITE_URL_HNSF),
+      githubUrl: safeHttpsUrl(import.meta.env.VITE_REPO_HNSF),
       isVerifiedLive: false,
-      verificationNote: 'Placeholder configuration — live website URL and public repository pending verification.',
+      verificationNote: 'Unverified destination — live website URL and public repository are not yet confirmed.',
     },
     {
       id: 'ai-studio-passport-2026',
@@ -220,12 +256,12 @@ export const siteConfig = {
         'A creative technology initiative bringing together accessible AI tools, digital storytelling, structured intelligent workflows, and practical innovation for modern creators.',
       focusAreas: ['AI tools', 'Digital creativity', 'Intelligent workflows'],
       accentHex: '#818CF8',
-      imageUrl: '/src/assets/images/project_ai_passport_1798776232118.jpg',
+      imageUrl: aiPassportImg,
       imageAlt: 'Dark sapphire optical glass prism next to a brushed gold ring on matte obsidian stone',
-      liveUrl: cleanEnv(import.meta.env.VITE_URL_AISTUDIO),
-      githubUrl: cleanEnv(import.meta.env.VITE_REPO_AISTUDIO),
+      liveUrl: safeHttpsUrl(import.meta.env.VITE_URL_AISTUDIO),
+      githubUrl: safeHttpsUrl(import.meta.env.VITE_REPO_AISTUDIO),
       isVerifiedLive: false,
-      verificationNote: 'Placeholder configuration — live website URL and public repository pending verification.',
+      verificationNote: 'Unverified destination — live website URL and public repository are not yet confirmed.',
     },
     {
       id: 'shikshya-global-ai',
@@ -235,15 +271,15 @@ export const siteConfig = {
       status: 'Live (Verified)',
       summary: 'Accessible learning, AI-supported education, and global knowledge sharing.',
       description:
-        'An education-focused initiative delivering multilingual learning experiences, AI coaching, peer problem-solving, and creative educational tools to broaden access to knowledge.',
-      focusAreas: ['Accessible learning', 'AI-supported education', 'Global knowledge sharing'],
+        'An education-focused initiative delivering multilingual learning experiences, AI coaching, peer problem-solving, and creative educational tools. Standard educational access is guided by a minimum-data, non-biometric principle.',
+      focusAreas: ['Accessible learning', 'AI-supported education', 'Non-biometric access', 'Global knowledge sharing'],
       accentHex: '#38BDF8',
-      imageUrl: '/src/assets/images/project_shikshya_1798776232515.jpg',
+      imageUrl: shikshyaImg,
       imageAlt: 'Grand contemporary learning hall and library lit warmly by study lamps at blue hour',
-      liveUrl: cleanEnv(import.meta.env.VITE_URL_SIKSHYA) ?? 'https://mallik-group-api.netlify.app/',
-      githubUrl: cleanEnv(import.meta.env.VITE_REPO_SIKSHYA),
+      liveUrl: safeHttpsUrl(import.meta.env.VITE_URL_SIKSHYA) ?? 'https://mallik-group-api.netlify.app/',
+      githubUrl: safeHttpsUrl(import.meta.env.VITE_REPO_SIKSHYA),
       isVerifiedLive: true,
-      verificationNote: 'Verified live deployment at mallik-group-api.netlify.app. Repository URL pending verification.',
+      verificationNote: 'Verified live deployment at mallik-group-api.netlify.app. Public repository URL pending verification.',
     },
   ] as ProjectItem[],
 

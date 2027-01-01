@@ -36,6 +36,12 @@ export function MissionPage() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
+            to="/policies"
+            className="inline-flex items-center rounded-md border border-[#d4af37]/45 px-5 py-2.5 text-sm font-medium text-[#e2c56c] transition-colors hover:border-[#d4af37] hover:text-white whitespace-nowrap shrink-0"
+          >
+            Inclusion &amp; accessibility policy
+          </Link>
+          <Link
             to="/projects"
             className="inline-flex items-center rounded-md bg-[#f8fafc] px-5 py-2.5 text-sm font-semibold text-[#040711] transition-colors hover:bg-[#38bdf8] whitespace-nowrap shrink-0"
           >

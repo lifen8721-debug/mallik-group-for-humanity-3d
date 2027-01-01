@@ -97,8 +97,8 @@ export function OpenSourcePage() {
               Repository directory
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              Proposed flagship repository:{' '}
-              <span className="font-mono text-slate-200">{siteConfig.proposedRepoName}</span>
+              Working repository:{' '}
+              <span className="font-mono text-slate-200">{siteConfig.proposedRepoFullName}</span>
             </p>
           </div>
           {siteConfig.contact.githubOrgUrl ? (

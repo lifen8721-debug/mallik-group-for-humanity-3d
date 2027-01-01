@@ -9,7 +9,16 @@ const INQUIRY_CATEGORIES = [
   'Developer collaboration',
   'Media enquiry',
   'Idea submission',
+  'Accessibility feedback',
 ];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
 
 export function ContactPage() {
   const [searchParams] = useSearchParams();
@@ -19,32 +28,64 @@ export function ContactPage() {
   const initialCategory =
     topicParam === 'idea-submission'
       ? 'Idea submission'
-      : projectParam
-        ? 'Developer collaboration'
-        : 'Partnership enquiry';
+      : topicParam === 'accessibility'
+        ? 'Accessibility feedback'
+        : projectParam
+          ? 'Developer collaboration'
+          : 'Partnership enquiry';
 
   const initialMessage = projectParam
     ? `I would like to collaborate on ${projectParam}.`
     : topicParam === 'research'
       ? 'I would like to discuss a research collaboration.'
-      : '';
+      : topicParam === 'accessibility'
+        ? 'I would like to report an accessibility barrier or suggest an improvement:'
+        : '';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [category, setCategory] = useState(initialCategory);
   const [message, setMessage] = useState(initialMessage);
+  const [honeypot, setHoneypot] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     tone: 'info' | 'success' | 'error';
     text: string;
   } | null>(null);
 
+  function validate(): FieldErrors {
+    const errors: FieldErrors = {};
+    if (name.trim().length < 2) {
+      errors.name = 'Please enter your name (at least 2 characters).';
+    }
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      errors.email = 'Please enter a valid email address.';
+    }
+    if (message.trim().length < 10) {
+      errors.message = 'Please enter a message (at least 10 characters).';
+    }
+    return errors;
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
+
+    // Basic spam trap — never claim delivery if triggered
+    if (honeypot.trim().length > 0) {
       setFeedback({
         tone: 'error',
-        text: 'Please complete your name, email address, and message before submitting.',
+        text: 'Submission could not be processed. Please try again.',
+      });
+      return;
+    }
+
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setFeedback({
+        tone: 'error',
+        text: 'Please correct the highlighted fields before submitting. Nothing was sent.',
       });
       return;
     }
@@ -52,7 +93,7 @@ export function ContactPage() {
     if (!siteConfig.contact.formEndpoint) {
       setFeedback({
         tone: 'info',
-        text: 'Frontend demonstration mode: No backend form endpoint is connected yet (set VITE_CONTACT_FORM_ENDPOINT to enable live submissions). Your message was validated locally and was not transmitted.',
+        text: 'Frontend demonstration mode: No backend form endpoint is configured yet (set VITE_CONTACT_FORM_ENDPOINT to enable live submissions). Your message was validated locally only and was NOT transmitted.',
       });
       return;
     }
@@ -73,23 +114,31 @@ export function ContactPage() {
           message: message.trim(),
         }),
       });
+
+      const contentType = response.headers.get('content-type') ?? '';
       if (!response.ok) {
         throw new Error(`Endpoint returned HTTP ${response.status}`);
       }
+      // Guard against misconfigured SPA catch-all routes returning HTML 200 OK
+      if (contentType.includes('text/html')) {
+        throw new Error('Configured endpoint returned an HTML page instead of a form API response.');
+      }
+
       setFeedback({
         tone: 'success',
-        text: 'Your enquiry has been sent successfully.',
+        text: 'Your enquiry was accepted by the configured contact endpoint.',
       });
       setName('');
       setEmail('');
       setMessage('');
+      setFieldErrors({});
     } catch (err) {
       setFeedback({
         tone: 'error',
         text:
           err instanceof Error
-            ? `Submission failed: ${err.message}`
-            : 'Unable to submit right now. Please try again later.',
+            ? `Message was NOT sent: ${err.message}`
+            : 'Message was NOT sent. Unable to reach the contact endpoint right now.',
       });
     } finally {
       setSubmitting(false);
@@ -101,7 +150,7 @@ export function ContactPage() {
       <SectionHeader
         kicker="Contact & Collaboration"
         title="Connect with Mallik Group for Humanity"
-        description="Get in touch for partnerships, open-source developer collaboration, media enquiries, or new ideas."
+        description="Get in touch for partnerships, open-source developer collaboration, media enquiries, accessibility feedback, or new ideas."
       />
 
       <div className="mt-14 grid gap-10 lg:grid-cols-12">
@@ -184,9 +233,9 @@ export function ContactPage() {
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
               Never place SMTP credentials, private tokens, or API keys in frontend code. To
               enable live form delivery, deploy a serverless endpoint (such as Netlify Functions,
-              Cloudflare Workers, or an Express API route) and set{' '}
+              Cloudflare Workers, or an Express API route) returning JSON and set{' '}
               <code className="font-mono text-slate-200">VITE_CONTACT_FORM_ENDPOINT</code> to its
-              public HTTPS URL.
+              HTTPS URL or same-origin <code className="font-mono text-slate-200">/api/*</code> path.
             </p>
           </div>
         </div>
@@ -197,8 +246,23 @@ export function ContactPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b hairline pb-4">
               <h2 className="font-display text-xl font-semibold text-white">Send an enquiry</h2>
               {!siteConfig.contact.formEndpoint && (
-                <span className="text-xs text-[#e2c56c]">Frontend demonstration mode</span>
+                <span className="text-xs text-[#e2c56c]">
+                  Demonstration mode (not connected to email)
+                </span>
               )}
+            </div>
+
+            {/* Visually hidden honeypot field */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="contact-website">Leave this field empty</label>
+              <input
+                id="contact-website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
             </div>
 
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -211,10 +275,20 @@ export function ContactPage() {
                   type="text"
                   required
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                   placeholder="Your name"
                   className="mt-2 w-full rounded-md border border-slate-700 bg-[#040711] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#38bdf8] focus:outline-none"
                 />
+                {fieldErrors.name && (
+                  <p id="contact-name-error" className="mt-1.5 text-xs text-rose-300">
+                    {fieldErrors.name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -226,10 +300,20 @@ export function ContactPage() {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
                   placeholder="you@example.org"
                   className="mt-2 w-full rounded-md border border-slate-700 bg-[#040711] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#38bdf8] focus:outline-none"
                 />
+                {fieldErrors.email && (
+                  <p id="contact-email-error" className="mt-1.5 text-xs text-rose-300">
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -260,15 +344,27 @@ export function ContactPage() {
                 rows={5}
                 required
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (fieldErrors.message) {
+                    setFieldErrors((prev) => ({ ...prev, message: undefined }));
+                  }
+                }}
+                aria-invalid={Boolean(fieldErrors.message)}
+                aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                 placeholder="Share how you would like to collaborate..."
                 className="mt-2 w-full rounded-md border border-slate-700 bg-[#040711] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#38bdf8] focus:outline-none"
               />
+              {fieldErrors.message && (
+                <p id="contact-message-error" className="mt-1.5 text-xs text-rose-300">
+                  {fieldErrors.message}
+                </p>
+              )}
             </div>
 
             {feedback && (
               <div
-                role="status"
+                role={feedback.tone === 'error' ? 'alert' : 'status'}
                 className={`mt-5 rounded-md border px-4 py-3 text-xs leading-relaxed ${
                   feedback.tone === 'success'
                     ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
@@ -286,7 +382,11 @@ export function ContactPage() {
               disabled={submitting}
               className="mt-6 inline-flex items-center justify-center rounded-md bg-[#f8fafc] px-5 py-2.5 text-sm font-semibold text-[#040711] transition-colors hover:bg-[#38bdf8] disabled:opacity-60 whitespace-nowrap shrink-0"
             >
-              {submitting ? 'Submitting…' : 'Submit enquiry'}
+              {submitting
+                ? 'Submitting…'
+                : siteConfig.contact.formEndpoint
+                  ? 'Send enquiry'
+                  : 'Validate demo form'}
             </button>
           </form>
         </div>

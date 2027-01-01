@@ -53,6 +53,30 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .surface-card-hover,
+  .surface-card-hover:hover,
+  .group img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+html[data-reduced-motion="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduced-motion="true"] .surface-card-hover,
+html[data-reduced-motion="true"] .surface-card-hover:hover,
+html[data-reduced-motion="true"] .group img {
+  transition: none !important;
+  transform: none !important;
+}
+
 .hairline {
   border-color: rgba(148, 163, 184, 0.14);
 }

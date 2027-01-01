@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -10,6 +11,7 @@ import { ResearchPage } from './pages/ResearchPage';
 import { OpenSourcePage } from './pages/OpenSourcePage';
 import { ImpactPage } from './pages/ImpactPage';
 import { FounderPage } from './pages/FounderPage';
+import { PoliciesPage } from './pages/PoliciesPage';
 import { ContactPage } from './pages/ContactPage';
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
@@ -52,6 +54,11 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     title: 'Niraj Mallik – Founder, Mallik Group for Humanity',
     description: 'Read the vision statement from founder Niraj Mallik.',
   },
+  '/policies': {
+    title: 'Inclusion & Accessibility Policy – Mallik Group for Humanity',
+    description:
+      'Our anti-discrimination commitment, minimum-data non-biometric educational access principle, and accessibility standards.',
+  },
   '/contact': {
     title: 'Contact & Collaboration – Mallik Group for Humanity',
     description:
@@ -68,17 +75,30 @@ export default function App() {
   const [skip3D, setSkip3D] = useState(false);
 
   useEffect(() => {
+    document.documentElement.dataset.reducedMotion = String(reducedMotion);
+  }, [reducedMotion]);
+
+  useEffect(() => {
     const meta = ROUTE_META[location.pathname] ?? ROUTE_META['/'];
     document.title = meta.title;
     const descTag = document.querySelector('meta[name="description"]');
     if (descTag) {
       descTag.setAttribute('content', meta.description);
     }
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute('content', meta.title);
+    }
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) {
+      ogDesc.setAttribute('content', meta.description);
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#040711] text-[#f1f5f9]">
+    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
+      <div className="flex min-h-screen flex-col bg-[#040711] text-[#f1f5f9]">
       <Navbar
         reducedMotion={reducedMotion}
         onToggleReducedMotion={() => setReducedMotion((v) => !v)}
@@ -115,6 +135,7 @@ export default function App() {
             }
           />
           <Route path="/founder" element={<FounderPage />} />
+          <Route path="/policies" element={<PoliciesPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
             path="*"
@@ -140,6 +161,7 @@ export default function App() {
       </main>
 
       <Footer />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
